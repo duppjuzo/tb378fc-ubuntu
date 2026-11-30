@@ -21,9 +21,9 @@
    - 安装 **Python 3.10+**；
    - 安装 Android SDK `platform-tools`（确保终端可执行 `adb` 与 `fastboot`，或直接将 `platform-tools` 文件夹放在刷机包目录内）。
 3. **下载刷机包**：从 GitHub Releases 下载以下文件：
-   - `tb378fc-ubuntu-v0.6.5-flash-kit.zip`（解压到任意英文路径目录）
-   - `ubuntu-26.04-tb378fc-v0.6.5-arm64-rootfs.squashfs.part00`
-   - `ubuntu-26.04-tb378fc-v0.6.5-arm64-rootfs.squashfs.part01`
+   - `tb378fc-ubuntu-v0.6.10-flash-kit.zip`（解压到任意英文路径目录）
+   - `ubuntu-26.04-tb378fc-v0.6.10-arm64-rootfs.squashfs.part00`
+   - `ubuntu-26.04-tb378fc-v0.6.10-arm64-rootfs.squashfs.part01`
    - 将两个 `.part00` / `.part01` 文件放入解压后的刷机包根目录或 `rootfs/` 子目录中。
 
 ### 2. 启动一键向导

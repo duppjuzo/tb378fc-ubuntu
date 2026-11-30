@@ -4,11 +4,11 @@
 
 本项目基于统一主线 **Linux 7.4-rc2 (`sm8750/v7.4-dev`)**、24 个 TB378FC 原子补丁（`0001..0024`）、Mesa 26.2.6 (Freedreno / Turnip)、Qualcomm Iris VPU35 VA-API、补丁版 `libcamera 0.7.2` 与 `tb378fc-sensors` 传感器栈构建；同步上游 [OnePlus Pad 2 Pro mainline](https://github.com/yzddmr6/onepluspad-2pro-mainline) 与 [linux-sm8750-erhai](https://github.com/yzddmr6/linux-sm8750-erhai) 的 SM8750P 公共成果及 [linux-zhiyu](https://github.com/PickaxeHit/linux-zhiyu) 的休眠/对焦修复，同时**严格隔离所有一加/小米板级驱动**。完整来源见 [NOTICE](NOTICE.md)。
 
-## 快速开始：一键刷机（当前预编译包 v0.6.5 / 源码栈 v0.6.10）
+## 快速开始：一键刷机（v0.6.10）
 
-前往本仓库 **Releases** 下载 `v0.6.5` 通用刷机包（`tb378fc-ubuntu-v0.6.5-flash-kit.zip` + 两个 `<2 GiB` 的 `rootfs.squashfs.part00/part01` 分卷）：
+前往本仓库 **Releases** 下载 `v0.6.5` 通用刷机包（`tb378fc-ubuntu-v0.6.10-flash-kit.zip` + 两个 `<2 GiB` 的 `rootfs.squashfs.part00/part01` 分卷）：
 
-1. 解压 `tb378fc-ubuntu-v0.6.5-flash-kit.zip`，将 `.part00` 与 `.part01` 放入解压目录（或 `rootfs/` 子目录）。
+1. 解压 `tb378fc-ubuntu-v0.6.10-flash-kit.zip`，将 `.part00` 与 `.part01` 放入解压目录（或 `rootfs/` 子目录）。
 2. 平板解锁 Bootloader，在原厂 **ZUXOS**（支持 `_a` 或 `_b` 任意活动槽位）中开启 **USB 调试**，安装 **KernelSU** 并为 `Shell (com.android.shell)` 授予 root 权限。
 3. 连接电脑启动一键向导（仅依赖 Python 3.10+ 标准库与 `adb` / `fastboot`，无需 WSL 或额外驱动）：
    - **Windows**：双击 `flash-windows.bat`
