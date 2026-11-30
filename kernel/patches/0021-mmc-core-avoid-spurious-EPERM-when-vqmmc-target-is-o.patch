@@ -1,0 +1,34 @@
+From 0e41d9ef469702eb9f5c9914bfce69fabe302b5e Mon Sep 17 00:00:00 2001
+From: TB378FC Maintainer <maintainer@tb378fc.local>
+Date: Sun, 29 Nov 2026 21:24:14 +0800
+Subject: [PATCH 21/21] mmc: core: avoid spurious EPERM when vqmmc target is
+ outside fixed rail
+
+When a fixed-voltage vqmmc regulator falls within [min_uV, max_uV] but
+does not support target_uV (e.g., 2.8V shared rail for 3.3V signaling),
+regulator_set_voltage_triplet() logs "voltage operation not allowed" on
+its first target_uV..max_uV probe before falling back to min_uV..max_uV.
+Skip the doomed target_uV probe when target_uV..max_uV is unsupported.
+
+Signed-off-by: TB378FC Maintainer <maintainer@tb378fc.local>
+---
+ drivers/mmc/core/regulator.c | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/drivers/mmc/core/regulator.c b/drivers/mmc/core/regulator.c
+index a85179f1a4d..ea262a63649 100644
+--- a/drivers/mmc/core/regulator.c
++++ b/drivers/mmc/core/regulator.c
+@@ -157,6 +157,9 @@ static int mmc_regulator_set_voltage_if_supported(struct regulator *regulator,
+ 	if (current_uV == target_uV)
+ 		return 1;
+ 
++	if (!regulator_is_supported_voltage(regulator, target_uV, max_uV))
++		return regulator_set_voltage(regulator, min_uV, max_uV);
++
+ 	return regulator_set_voltage_triplet(regulator, min_uV, target_uV,
+ 					     max_uV);
+ }
+-- 
+2.43.0
+

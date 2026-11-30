@@ -1,0 +1,52 @@
+From 6057e41bf289f3ba9093b41e53e3551fcc906f54 Mon Sep 17 00:00:00 2001
+From: TB378FC Maintainer <maintainer@tb378fc.local>
+Date: Sun, 29 Nov 2026 22:27:53 +0800
+Subject: [PATCH 24/24] arm64: dts: qcom: tb378fc: enable UHS-I SDR104 and
+ external-fb-clk on sdhc_2
+
+Live inspection of stock Android on TB378FC confirms sdhc_2 runs 1.8V
+UHS-I SDR104 (202 MHz) through the board's external level-shifter/redriver
+with qcom,external-fb-clk enabled and without binding L8B (pm_humu_l8
+remains disabled and reserved for rear camera AVDD).
+
+Drop vqmmc-supply and no-1-8-v from &sdhc_2 so SDHCI can negotiate 1.8V
+UHS-I SDR104 without disturbing vreg_l8b_cam, enable qcom,external-fb-clk,
+and delete the inherited 37.5 MHz max-sd-hs-hz clamp.
+
+Signed-off-by: TB378FC Maintainer <maintainer@tb378fc.local>
+---
+ arch/arm64/boot/dts/qcom/sm8750-lenovo-tb378fc.dts | 11 ++++++++---
+ 1 file changed, 8 insertions(+), 3 deletions(-)
+
+diff --git a/arch/arm64/boot/dts/qcom/sm8750-lenovo-tb378fc.dts b/arch/arm64/boot/dts/qcom/sm8750-lenovo-tb378fc.dts
+index 7220d5ce351..61584be5835 100644
+--- a/arch/arm64/boot/dts/qcom/sm8750-lenovo-tb378fc.dts
++++ b/arch/arm64/boot/dts/qcom/sm8750-lenovo-tb378fc.dts
+@@ -1302,16 +1302,21 @@ &ufs_mem_hc {
+ 	status = "okay";
+ };
+ 
+-/* microSD card slot (SDHC2; L8B is shared fixed 2.8V with rear camera AVDD) */
++/*
++ * microSD card slot (SDHC2).
++ * Hardware routes SDC2 through an external BayHub BH201 level-shifter/redriver
++ * with external feedback clock; L8B is exclusively reserved for rear camera
++ * AVDD (2.8V) and is left unused by SDHC2 (matching stock Android runtime).
++ */
+ &sdhc_2 {
+ 	cd-gpios = <&tlmm 55 GPIO_ACTIVE_HIGH>;
+ 
+ 	vmmc-supply = <&vreg_l9b_2p9>;
+-	vqmmc-supply = <&vreg_l8b_cam>;
+-	no-1-8-v;
+ 
+ 	no-sdio;
+ 	no-mmc;
++	qcom,external-fb-clk;
++	/delete-property/ max-sd-hs-hz;
+ 
+ 	pinctrl-0 = <&sdc2_default>, <&sdc2_card_det>;
+ 	pinctrl-1 = <&sdc2_sleep>, <&sdc2_card_det>;
+-- 
+2.43.0
+

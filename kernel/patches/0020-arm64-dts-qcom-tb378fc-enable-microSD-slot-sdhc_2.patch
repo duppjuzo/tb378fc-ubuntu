@@ -1,0 +1,90 @@
+From 2a3b88981a3a59ab04554bdff620f04881df5501 Mon Sep 17 00:00:00 2001
+From: TB378FC Maintainer <maintainer@tb378fc.local>
+Date: Sun, 29 Nov 2026 20:26:15 +0800
+Subject: [PATCH 20/21] arm64: dts: qcom: tb378fc: enable microSD slot (sdhc_2)
+
+Enable the sdhc_2 microSD controller on Lenovo TB378FC using PM8550
+L9B (2.96V) for vmmc and GPIO 55 (active-high, bias-pull-up) for card
+detection, matching stock DTBO wiring. Raise vreg_bob1 minimum voltage
+to 3.296V (matching stock init-voltage) so L9B and L5B retain adequate
+LDO dropout headroom, and keep vreg_l8b_cam fixed at 2.8V with no-1-8-v.
+
+Signed-off-by: TB378FC Maintainer <maintainer@tb378fc.local>
+---
+ .../boot/dts/qcom/sm8750-lenovo-tb378fc.dts   | 38 ++++++++++++++++++-
+ 1 file changed, 37 insertions(+), 1 deletion(-)
+
+diff --git a/arch/arm64/boot/dts/qcom/sm8750-lenovo-tb378fc.dts b/arch/arm64/boot/dts/qcom/sm8750-lenovo-tb378fc.dts
+index dcf6449abf7..7220d5ce351 100644
+--- a/arch/arm64/boot/dts/qcom/sm8750-lenovo-tb378fc.dts
++++ b/arch/arm64/boot/dts/qcom/sm8750-lenovo-tb378fc.dts
+@@ -874,8 +874,9 @@ regulators-0 {
+ 
+ 		vreg_bob1: bob1 {
+ 			regulator-name = "vreg_bob1";
+-			regulator-min-microvolt = <3008000>;
++			regulator-min-microvolt = <3296000>;
+ 			regulator-max-microvolt = <4000000>;
++			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
+ 		};
+ 
+ 		vreg_bob2: bob2 {
+@@ -912,6 +913,16 @@ vreg_l8b_cam: ldo8 {
+ 						   RPMH_REGULATOR_MODE_HPM>;
+ 		};
+ 
++		vreg_l9b_2p9: ldo9 {
++			regulator-name = "vreg_l9b_sd_vmmc";
++			regulator-min-microvolt = <2960000>;
++			regulator-max-microvolt = <2960000>;
++			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
++			regulator-allow-set-load;
++			regulator-allowed-modes = <RPMH_REGULATOR_MODE_LPM
++						   RPMH_REGULATOR_MODE_HPM>;
++		};
++
+ 		vreg_l10b_cam: ldo10 {
+ 			regulator-name = "vreg_l10b_cam_vio";
+ 			regulator-min-microvolt = <1800000>;
+@@ -1220,6 +1231,13 @@ wake-pins {
+ 			bias-disable;
+ 		};
+ 	};
++
++	sdc2_card_det: sdc2-card-det-state {
++		pins = "gpio55";
++		function = "gpio";
++		drive-strength = <2>;
++		bias-pull-up;
++	};
+ };
+ 
+ &pm8550_gpios {
+@@ -1284,6 +1302,24 @@ &ufs_mem_hc {
+ 	status = "okay";
+ };
+ 
++/* microSD card slot (SDHC2; L8B is shared fixed 2.8V with rear camera AVDD) */
++&sdhc_2 {
++	cd-gpios = <&tlmm 55 GPIO_ACTIVE_HIGH>;
++
++	vmmc-supply = <&vreg_l9b_2p9>;
++	vqmmc-supply = <&vreg_l8b_cam>;
++	no-1-8-v;
++
++	no-sdio;
++	no-mmc;
++
++	pinctrl-0 = <&sdc2_default>, <&sdc2_card_det>;
++	pinctrl-1 = <&sdc2_sleep>, <&sdc2_card_det>;
++	pinctrl-names = "default", "sleep";
++
++	status = "okay";
++};
++
+ /* QUPv3 wrappers and DMA */
+ /* TZ-owned QCE has no Linux driver; disable so interconnect sync_state completes. */
+ &crypto {
+-- 
+2.43.0
+

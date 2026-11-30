@@ -1,0 +1,36 @@
+From c8adaa893d27639b3636681ca03fef464bb019c7 Mon Sep 17 00:00:00 2001
+From: TB378FC Maintainer <maintainer@tb378fc.local>
+Date: Sun, 29 Nov 2026 22:27:53 +0800
+Subject: [PATCH 22/24] dt-bindings: mmc: sdhci-msm: document
+ qcom,external-fb-clk
+
+Document the optional boolean property qcom,external-fb-clk used on
+Qualcomm SM8750 boards that route an external feedback clock path through
+an external SD level shifter or signal redriver.
+
+Signed-off-by: TB378FC Maintainer <maintainer@tb378fc.local>
+---
+ Documentation/devicetree/bindings/mmc/qcom,sdhci-msm.yaml | 7 +++++++
+ 1 file changed, 7 insertions(+)
+
+diff --git a/Documentation/devicetree/bindings/mmc/qcom,sdhci-msm.yaml b/Documentation/devicetree/bindings/mmc/qcom,sdhci-msm.yaml
+index cc43a3ea1d4..7b63c8a7d8e 100644
+--- a/Documentation/devicetree/bindings/mmc/qcom,sdhci-msm.yaml
++++ b/Documentation/devicetree/bindings/mmc/qcom,sdhci-msm.yaml
+@@ -148,6 +148,13 @@ properties:
+     $ref: /schemas/types.yaml#/definitions/uint32
+     description: platform specific settings for DLL_CONFIG reg.
+ 
++  qcom,external-fb-clk:
++    $ref: /schemas/types.yaml#/definitions/flag
++    description:
++      Indicates that the board routes an external feedback clock path for
++      SDHC (e.g. through an external level shifter or signal redriver),
++      enabling external feedback clock mode in HC_VENDOR_SPECIFIC_FUNC4.
++
+   qcom,ice:
+     $ref: /schemas/types.yaml#/definitions/phandle
+     description:
+-- 
+2.43.0
+

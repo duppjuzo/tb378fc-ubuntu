@@ -1,0 +1,76 @@
+From 478a3050975ca4cf3a8e3f57eca9a896f432bd37 Mon Sep 17 00:00:00 2001
+From: TB378FC Maintainer <maintainer@tb378fc.local>
+Date: Sun, 29 Nov 2026 22:27:53 +0800
+Subject: [PATCH 23/24] mmc: sdhci-msm: support qcom,external-fb-clk
+
+Enable external feedback clock mode in HC_VENDOR_SPECIFIC_FUNC4 (BIT(24))
+when the board declares qcom,external-fb-clk (matching downstream SM8750
+sdhci_enable_ext_fb_clk), and restore it across runtime resume.
+
+Signed-off-by: TB378FC Maintainer <maintainer@tb378fc.local>
+---
+ drivers/mmc/host/sdhci-msm.c | 20 ++++++++++++++++++++
+ 1 file changed, 20 insertions(+)
+
+diff --git a/drivers/mmc/host/sdhci-msm.c b/drivers/mmc/host/sdhci-msm.c
+index aecd425bf09..ab86116906b 100644
+--- a/drivers/mmc/host/sdhci-msm.c
++++ b/drivers/mmc/host/sdhci-msm.c
+@@ -164,6 +164,7 @@
+ #define DISABLE_CRYPTO			BIT(15)
+ #define CRYPTO_GENERAL_ENABLE		BIT(1)
+ #define HC_VENDOR_SPECIFIC_FUNC4	0x260
++#define HC_VENDOR_SPECIFIC_FUNC4_EXT_FB_CLK	BIT(24)
+ 
+ #define ICE_HCI_PARAM_CCI	GENMASK(7, 0)
+ #define ICE_HCI_PARAM_CE	GENMASK(8, 8)
+@@ -308,6 +309,7 @@ struct sdhci_msm_host {
+ 	u32 transfer_mode;
+ 	bool updated_ddr_cfg;
+ 	bool uses_tassadar_dll;
++	bool enable_ext_fb_clk;
+ 	u32 dll_config;
+ 	u32 ddr_config;
+ 	bool vqmmc_enabled;
+@@ -2612,6 +2614,18 @@ static inline void sdhci_msm_get_of_property(struct platform_device *pdev,
+ 
+ 	if (of_device_is_compatible(node, "qcom,msm8916-sdhci"))
+ 		host->quirks2 |= SDHCI_QUIRK2_BROKEN_64_BIT_DMA;
++
++	msm_host->enable_ext_fb_clk =
++		of_property_read_bool(node, "qcom,external-fb-clk");
++}
++
++static void sdhci_msm_enable_ext_fb_clk(struct sdhci_host *host)
++{
++	u32 config;
++
++	config = sdhci_readl(host, HC_VENDOR_SPECIFIC_FUNC4);
++	config |= HC_VENDOR_SPECIFIC_FUNC4_EXT_FB_CLK;
++	sdhci_writel(host, config, HC_VENDOR_SPECIFIC_FUNC4);
+ }
+ 
+ static int sdhci_msm_gcc_reset(struct device *dev, struct sdhci_host *host)
+@@ -2790,6 +2804,9 @@ static int sdhci_msm_probe(struct platform_device *pdev)
+ 	writel_relaxed(CORE_VENDOR_SPEC_POR_VAL,
+ 			host->ioaddr + msm_offset->core_vendor_spec);
+ 
++	if (msm_host->enable_ext_fb_clk)
++		sdhci_msm_enable_ext_fb_clk(host);
++
+ 	if (!msm_host->mci_removed) {
+ 		/* Set HC_MODE_EN bit in HC_MODE register */
+ 		msm_host_writel(msm_host, HC_MODE_EN, host,
+@@ -2971,6 +2988,9 @@ static int sdhci_msm_runtime_resume(struct device *dev)
+ 				       msm_host->bulk_clks);
+ 	if (ret)
+ 		return ret;
++
++	if (msm_host->enable_ext_fb_clk)
++		sdhci_msm_enable_ext_fb_clk(host);
+ 	/*
+ 	 * Whenever core-clock is gated dynamically, it's needed to
+ 	 * restore the SDR DLL settings when the clock is ungated.
+-- 
+2.43.0
+

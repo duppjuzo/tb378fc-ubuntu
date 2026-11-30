@@ -26,7 +26,12 @@
       "kernel/patches/0016-arm64-dts-qcom-tb378fc-enable-SoCCP-and-fix-PCIe-WAK.patch",
       "kernel/patches/0017-arm64-dts-qcom-tb378fc-disable-unused-crypto-and-WSA.patch",
       "kernel/patches/0018-Input-lenovo_pogo_keyboard-fix-report-offsets-PPP-ch.patch",
-      "kernel/patches/0019-tty-serial-qcom_geni_serial-deassert-tx-en-on-M_CMD_.patch"
+      "kernel/patches/0019-tty-serial-qcom_geni_serial-deassert-tx-en-on-M_CMD_.patch",
+      "kernel/patches/0020-arm64-dts-qcom-tb378fc-enable-microSD-slot-sdhc_2.patch",
+      "kernel/patches/0021-mmc-core-avoid-spurious-EPERM-when-vqmmc-target-is-o.patch",
+      "kernel/patches/0022-dt-bindings-mmc-sdhci-msm-document-qcom-external-fb-.patch",
+      "kernel/patches/0023-mmc-sdhci-msm-support-qcom-external-fb-clk.patch",
+      "kernel/patches/0024-arm64-dts-qcom-tb378fc-enable-UHS-I-SDR104-and-exter.patch"
     ],
     "upstream_config_fragments": [
       "arch/arm64/configs/sm8750-netfilter.config",
