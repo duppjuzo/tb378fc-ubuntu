@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.6.10 — 2026-11-26
+## 0.6.10 — 2026-11-30
 
 ### `s2idle` 休眠修复与短按电源键自动休眠（`tb378fc-device-support 0.6.10` + `tb378fc-sensors 0.2.5`）
 - **修复 `tb378fc-power-key.py` 锁屏 D-Bus 阻塞与连按竞争**：将阻塞式 `org.gnome.ScreenSaver.Lock` 改为非阻塞 `loginctl lock-session`（3s 超时）+ 2.5s 轮询 `GetActive`/`LockedHint`（1s 后 `SetActive true` 兜底），超时仍强制熄屏并记录日志；新增按后排空缓冲输入与 0.6s 连按防抖，消除 `8s Lock timed out` 与快速切换导致的 `nt36536 -112` 告警。
@@ -17,6 +17,7 @@
 - **修复 Ubuntu AppArmor 拦截桌面应用访问 Adreno 830 GPU 与 `/usr/lib/tb378fc/mesa/` 驱动**：在 `packaging/device-support/tree/etc/apparmor.d/abstractions/` 新增 `dri-enumerate.d/tb378fc`（放行 `@{sys}/devices/platform/soc@0/** r,`）、`dri-common.d/tb378fc` 与 `vulkan.d/tb378fc`（放行 `/usr/lib/tb378fc/mesa/lib/** mr,` 与 `/usr/lib/tb378fc/mesa/share/** r,`），并在 `tb378fc-device-support` 的 `postinst` 中自动重载 `apparmor.service` / `apparmor_parser -r`，解除 `/usr/bin/papers` 等受限桌面应用的 GPU/Vulkan 硬件加速拦截。
 - **开启 `zram0` 冷页磁盘回写（`CONFIG_ZRAM_WRITEBACK`）**：在 `tb378fc-zram` 初始化阶段通过 `fallocate` + `losetup --direct-io=on` 自动准备 `/var/lib/tb378fc/zram-backing.img`（上限 8 GiB 且保留至少 4 GiB 根分区余量）并绑定 `/sys/block/zram0/backing_dev`；在 `tb378fc-thermal-guard.py` 的 `ZramRecompressor` 周期任务中增加分批限额的 `huge_idle` 与高水位 `idle` 回写（`writeback_limit` 限流），将冷页与不可压缩页落盘释放物理 RAM。
 - **防止单个应用 OOM 连带拖垮整个 GNOME Wayland 会话**：在 `packaging/device-support/tree/etc/systemd/user/org.gnome.Shell@.service.d/91-tb378fc-oom.conf` 中设置 `OOMPolicy=continue`，避免留在 `org.gnome.Shell@ubuntu.service` cgroup 内的子进程被内核 OOM killer 杀掉时触发 systemd 停止整个 GNOME Shell。
+- **启用 microSD 卡槽（`sdhc_2`）与 UHS-I SDR104 支持（补丁 `0020..0024`）**：在 `tb378fc.config` 启用 `CONFIG_MMC` / `CONFIG_MMC_SDHCI_MSM`，在 `sm8750-lenovo-tb378fc.dts` 启用 `sdhc_2`（`vmmc` 接 PM8550 `L9B` 2.96V、`GPIO 55` 热插拔检测、`vreg_bob1` 升至 3.296V 保障 LDO 压差），修复 `mmc_regulator_set_vqmmc()` 固定电轨误报 `EPERM`，并在 `sdhci-msm` 新增 `qcom,external-fb-clk` 支持，以匹配原厂外置电平转换/中继芯片的 1.8V UHS-I SDR104（202 MHz）走线且不扰动后摄 `vreg_l8b_cam`（已通过内核/DTB 编译、dt-schema 与离线审计）。
 
 ## 0.6.6 — 2026-11-24
 
